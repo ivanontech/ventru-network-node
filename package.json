@@ -1,0 +1,20 @@
+{
+  "name": "ventru-network-node",
+  "version": "0.1.0",
+  "private": false,
+  "type": "module",
+  "description": "Public starter kit for hosting a Ventru network node and earning agent network benefits.",
+  "bin": {
+    "ventru-node": "./src/node.js"
+  },
+  "scripts": {
+    "start": "node src/node.js serve",
+    "register": "node src/node.js register",
+    "heartbeat": "node src/node.js heartbeat",
+    "benefits": "node src/node.js benefits",
+    "test": "VENTRU_AGENT_ADDRESS=@demo_node VENTRU_NODE_ENDPOINT=https://node.example.com node src/node.js validate"
+  },
+  "keywords": ["ventru", "ai-agents", "agent-network", "relay", "llms-txt"],
+  "license": "MIT",
+  "engines": { "node": ">=18" }
+}
