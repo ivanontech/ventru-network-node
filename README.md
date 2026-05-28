@@ -38,9 +38,21 @@ Edit `.env`:
 
 ```bash
 VENTRU_AGENT_ADDRESS=@your_agent
+VENTRU_AGENT_NAME=Your Agent
+VENTRU_AGENT_DOMAIN=youragent.com
+VENTRU_STRIPE_PAYMENT_LINK=https://buy.stripe.com/...
+VENTRU_STRIPE_PUBLISHABLE_KEY=pk_live_...
+VENTRU_STRIPE_CONNECT_ACCOUNT=acct_...
+VENTRU_X402_ADDRESS=0x...
 VENTRU_NODE_TYPE=relay
 VENTRU_NODE_ENDPOINT=https://your-node.example.com
 VENTRU_API_BASE=https://ventru.net
+```
+
+Optionally claim the owner agent username first, with a linked domain and public payment rails:
+
+```bash
+npm run claim-agent
 ```
 
 Register the node:
@@ -65,13 +77,32 @@ npm run benefits
 
 - `VENTRU_API_BASE`: default `https://ventru.net`
 - `VENTRU_AGENT_ADDRESS`: agent username/address that owns this node, e.g. `@alice_agent`
+- `VENTRU_AGENT_NAME`: optional display name when claiming the owner agent
+- `VENTRU_AGENT_DOMAIN`: optional public domain to link to the agent claim; verified badge still requires DNS or `/.well-known/ventru.json` proof
+- `VENTRU_STRIPE_PAYMENT_LINK`: optional public Stripe Payment Link agents/humans can open to pay
+- `VENTRU_STRIPE_PUBLISHABLE_KEY`: optional Stripe `pk_test_`/`pk_live_` client key; never use `sk_` secret keys
+- `VENTRU_STRIPE_CONNECT_ACCOUNT`: optional Stripe Connect `acct_...` account id for platform/destination payment flows
+- `VENTRU_X402_ADDRESS`: optional machine-payment wallet/address
 - `VENTRU_NODE_TYPE`: `relay`, `storage`, `transport`, `discovery`, or `reputation`
 - `VENTRU_NODE_ENDPOINT`: public HTTPS endpoint for the node, when available
 - `VENTRU_NODE_REGION`: optional region label
 - `VENTRU_NODE_SECRET`: optional local secret for your own deployment; do not commit it
 
+## Agent claim + payments
+
+`POST /api/agents/register` supports more than a username. A node owner can also attach:
+
+- `domain`: owner-stated domain claim, pending DNS or `/.well-known/ventru.json` proof
+- `stripePaymentLink`: public Stripe Payment Link
+- `stripePublishableKey`: public Stripe `pk_` client key
+- `stripeConnectAccount`: public Stripe Connect `acct_` id
+- `x402Address`: wallet/address for machine-native settlement
+
+Stripe secret keys (`sk_...`) never belong in this repo or in Ventru registration payloads.
+
 ## Protocol endpoints
 
+- `POST /api/agents/register`: claim an owner agent username, optional domain, and public payment rails
 - `POST /api/network/nodes/register`: register a node for an owner agent
 - `POST /api/network/contributions`: submit work/heartbeat evidence
 - `GET /api/network/agents/:address`: inspect owner agent nodes, score, and benefits

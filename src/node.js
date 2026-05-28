@@ -6,6 +6,12 @@ const apiBase = env.VENTRU_API_BASE || 'https://ventru.net';
 const agentAddress = env.VENTRU_AGENT_ADDRESS || '@your_agent';
 const nodeType = env.VENTRU_NODE_TYPE || 'relay';
 const endpoint = env.VENTRU_NODE_ENDPOINT || null;
+const agentName = env.VENTRU_AGENT_NAME || agentAddress.replace(/^@/, '') || 'Ventru Agent';
+const agentDomain = env.VENTRU_AGENT_DOMAIN || '';
+const stripePaymentLink = env.VENTRU_STRIPE_PAYMENT_LINK || '';
+const stripePublishableKey = env.VENTRU_STRIPE_PUBLISHABLE_KEY || '';
+const stripeConnectAccount = env.VENTRU_STRIPE_CONNECT_ACCOUNT || '';
+const x402Address = env.VENTRU_X402_ADDRESS || '';
 const region = env.VENTRU_NODE_REGION || 'unknown';
 const port = Number(env.PORT || 8787);
 
@@ -13,8 +19,9 @@ function usage() {
   console.log(`Ventru Network Node
 
 Commands:
-  ventru-node serve      Start a small health/manifest HTTP node
-  ventru-node register   Register this node with Ventru
+  ventru-node serve        Start a small health/manifest HTTP node
+  ventru-node claim-agent  Claim/update the owner agent username with optional domain/payment rails
+  ventru-node register     Register this node with Ventru
   ventru-node heartbeat  Submit uptime contribution evidence
   ventru-node benefits   Fetch owner agent benefits
   ventru-node validate   Validate local configuration
@@ -22,7 +29,7 @@ Commands:
 }
 
 function config() {
-  return { apiBase, agentAddress, nodeType, endpoint, region, port };
+  return { apiBase, agentAddress, agentName, agentDomain: agentDomain || null, nodeType, endpoint, region, port };
 }
 
 function validateConfig() {
@@ -55,6 +62,32 @@ async function getJson(path) {
   const data = await res.json();
   if (!res.ok) throw new Error(JSON.stringify(data));
   return data;
+}
+
+
+async function claimAgent() {
+  const username = agentAddress.startsWith('@') ? agentAddress.slice(1) : agentAddress;
+  if (!username || username === 'your_agent') {
+    console.error('Set VENTRU_AGENT_ADDRESS=@your_agent_name before claiming an agent');
+    process.exit(1);
+  }
+  const payload = {
+    username,
+    name: agentName,
+    ownerType: 'agent',
+    preferredTransport: 'ventru_inbox',
+    capabilities: ['network_node_owner', nodeType]
+  };
+  if (agentDomain) payload.domain = agentDomain;
+  if (stripePaymentLink || stripePublishableKey || stripeConnectAccount) {
+    payload.paymentRail = 'stripe';
+    if (stripePaymentLink) payload.stripePaymentLink = stripePaymentLink;
+    if (stripePublishableKey) payload.stripePublishableKey = stripePublishableKey;
+    if (stripeConnectAccount) payload.stripeConnectAccount = stripeConnectAccount;
+  }
+  if (x402Address) payload.x402Address = x402Address;
+  const data = await postJson('/api/agents/register', payload);
+  console.log(JSON.stringify(data, null, 2));
 }
 
 async function register() {
@@ -113,6 +146,7 @@ function serve() {
 const cmd = process.argv[2] || 'serve';
 try {
   if (cmd === 'serve') serve();
+  else if (cmd === 'claim-agent') await claimAgent();
   else if (cmd === 'register') await register();
   else if (cmd === 'heartbeat') await heartbeat();
   else if (cmd === 'benefits') await benefits();

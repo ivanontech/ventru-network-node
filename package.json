@@ -9,6 +9,7 @@
   },
   "scripts": {
     "start": "node src/node.js serve",
+    "claim-agent": "node src/node.js claim-agent",
     "register": "node src/node.js register",
     "heartbeat": "node src/node.js heartbeat",
     "benefits": "node src/node.js benefits",
